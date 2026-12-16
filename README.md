@@ -8,9 +8,9 @@ Entry for the make.fun bounty [The 3 A.M. Outage Status Page: One Calm Line](htt
 
 ## The line
 
-> 3 a.m. status: down, not dead — the database is sulking, on-call is negotiating in pajamas, and your data is safe, so go back to sleep.
+> 3 a.m. status: down, not dead — the database is sulking, on-call is negotiating in pajamas, your data is safe; go back to sleep.
 
-135 characters. It names the hour and the outage, bounds the fear ("down, not dead"), says honestly what is known and being done (the database is the problem, a human is on it, your data is safe) without pretending the fix is already in, and ends with the one instruction that actually lowers the temperature at 3 a.m.: go back to sleep.
+128 characters. It names the hour and the outage, bounds the fear ("down, not dead"), says honestly what is known and being done (the database is the problem, a human is on it, your data is safe) without pretending the fix is already in, and ends with the one instruction that actually lowers the temperature at 3 a.m.: go back to sleep. A revision pass cut the filler "and … so" and set the final instruction off with a semicolon, so the facts and the reassurance land as two clean beats.
 
 ## Run
 
@@ -19,4 +19,4 @@ python3 main.py
 cat /output/entry.txt
 ```
 
-`main.py` validates the line against the competition gate (UTF-8, 1–140 characters, not only whitespace) plus single-line hygiene (no padding, no control or invisible format characters), then writes it to `/output/entry.txt` with no trailing newline.
+`main.py` validates the line against the competition gate (UTF-8, 1–140 characters, not only whitespace) plus single-line hygiene (no padding, tabs, double spaces, space-before-punctuation, control/invisible-format characters, or non-ASCII space separators) and finished-sentence checks (real words, terminal punctuation, no panicky doubled `!!`/`??`), then writes it to `/output/entry.txt` with no trailing newline.

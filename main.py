@@ -18,7 +18,9 @@ Why this line works:
 - It ends with an instruction that lowers the temperature instead
   of raising it -- "go back to sleep" -- which steadies the reader,
   signals that no action is needed from them, and lands the whole
-  thing in one breath at 135 characters.
+  thing in one breath. A revision pass cut the filler "and ... so"
+  and put a semicolon before that final instruction, so the facts
+  and the reassurance read as two clean beats at 128 characters.
 """
 
 import os
@@ -26,8 +28,8 @@ import unicodedata
 
 ENTRY = (
     "3 a.m. status: down, not dead \u2014 the database is sulking, "
-    "on-call is negotiating in pajamas, and your data is safe, "
-    "so go back to sleep."
+    "on-call is negotiating in pajamas, your data is safe; "
+    "go back to sleep."
 )
 
 OUTPUT_PATH = "/output/entry.txt"
@@ -41,7 +43,11 @@ def validate_entry(text: str) -> str:
     only whitespace. On top of that, a status line must be a single
     line with no leading/trailing padding, no control characters,
     and no invisible format (Cf) characters, so what the judge
-    reads is exactly what was written.
+    reads is exactly what was written. It must also read like a
+    finished status update: real words (not just punctuation),
+    single spaces between them, no space before punctuation, no
+    exotic space separators, no panicky doubled "!!"/"??", and a
+    proper terminal punctuation mark so the line does not trail off.
     """
     if not isinstance(text, str):
         raise TypeError("entry must be a string")
@@ -53,12 +59,27 @@ def validate_entry(text: str) -> str:
         raise ValueError("entry must not have leading/trailing padding")
     if "\n" in text or "\r" in text:
         raise ValueError("entry must be a single line")
+    if "\t" in text:
+        raise ValueError("entry must not contain tabs")
+    if "  " in text:
+        raise ValueError("entry must use single spaces between words")
+    if not any(ch.isalnum() for ch in text):
+        raise ValueError("entry must contain actual words, not only punctuation")
+    if text[-1] not in ".!?":
+        raise ValueError("entry must end with terminal punctuation (. ! or ?)")
+    if "!!" in text or "??" in text:
+        raise ValueError("entry must stay calm: no doubled !! or ??")
+    for mark in ",.;:!?":
+        if f" {mark}" in text:
+            raise ValueError(f"entry must not put a space before {mark!r}")
     for ch in text:
         category = unicodedata.category(ch)
         if category == "Cc":
             raise ValueError(f"entry contains a control character: U+{ord(ch):04X}")
         if category == "Cf":
             raise ValueError(f"entry contains an invisible format character: U+{ord(ch):04X}")
+        if category == "Zs" and ch != " ":
+            raise ValueError(f"entry contains a non-ASCII space separator: U+{ord(ch):04X}")
     # Raises UnicodeEncodeError if the text is not UTF-8 encodable
     # (e.g. lone surrogates).
     text.encode("utf-8")
